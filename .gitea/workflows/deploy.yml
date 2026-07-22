@@ -13,9 +13,6 @@ jobs:
     steps:
       - name: Checkout del codice
         uses: actions/checkout@v4
-        with:
-          repository: DennisPiccoli/zoo-backend
-          server-url: http://host.docker.internal:3030
 
       - name: Login al registry di Gitea
         run: echo "${{ secrets.REG_PASS }}" | docker login localhost:3030 -u "${{ secrets.REG_USER }}" --password-stdin
@@ -43,7 +40,7 @@ jobs:
       - name: Verifica health
         run: |
           for i in $(seq 1 20); do
-            if curl -fsS http://host.docker.internal:3000/health > /dev/null 2>&1; then
+            if curl -fsS http://localhost:3000/health > /dev/null 2>&1; then
               echo "Health OK"; exit 0
             fi
             sleep 2
