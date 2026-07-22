@@ -79,7 +79,11 @@ export default function createApp() {
   });
 
   app.get('/health', (req, res) => {
-    res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });
+    res.status(200).json({
+      status: 'ok',
+      env: process.env.APP_ENV ?? 'local',
+      timestamp: new Date().toISOString(),
+    });
   });
 
   // --- MONTAGGIO DELLE ROTTE ---
