@@ -10,6 +10,10 @@
 // ============================================================================
 import createKeeperRouter from './routes/keeperRoutes.js';
 import express from 'express';
+import { register, httpRequests } from './metrics.js';
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+const pinoHttp = require('pino-http');
 
 import AnimalRepository from './repositories/AnimalRepository.js';
 import EnclosureRepository from './repositories/EnclosureRepository.js';
@@ -37,8 +41,16 @@ import { ConsoleNotifier } from './notifiers/Notifier.js';
 export default function createApp() {
   const app = express();
 
-  // express.json() legge il body JSON e lo mette in req.body.
+  app.use(pinoHttp());
+
   app.use(express.json());
+
+  app.use((req, res, next) => {
+    res.on('finish', () => {
+      httpRequests.inc({ method: req.method, route: req.path, status: res.statusCode });
+    });
+    next();
+  });
 
   // --- COSTRUZIONE DELLE DIPENDENZE (dall'interno verso l'esterno) ---
   const animalRepository = new AnimalRepository();
@@ -60,7 +72,12 @@ export default function createApp() {
   const keeperController = new KeeperController(keeperService);
 
   app.use('/api/keepers', createKeeperRouter(keeperController));
-  // --- HEALTHCHECK ---
+
+  app.get('/metrics', async (req, res) => {
+    res.set('Content-Type', register.contentType);
+    res.end(await register.metrics());
+  });
+
   app.get('/health', (req, res) => {
     res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });
   });
