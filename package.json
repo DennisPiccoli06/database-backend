@@ -24,6 +24,9 @@
     "//reset": "Invariato: azzera il DB e riapplica le migrazioni (poi lancia 'npm run seed').",
     "reset": "prisma migrate reset"
   },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
   "dependencies": {
     "@prisma/client": "^5.22.0",
     "@types/pino-http": "^5.8.4",

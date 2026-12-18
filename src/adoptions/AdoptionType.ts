@@ -22,10 +22,17 @@ export class AdozionePremium extends AdoptionType {
   }
 }
 
+export class AdozioneVip extends AdoptionType {
+  messaggioPerSponsor(animal: Animal): string {
+    return `👑 Grazie per l'adozione VIP di ${animal.name}! Accesso prioritario e tour privato allo zoo.`;
+  }
+}
+
 // Mappa: a ogni tipo di adozione, la sua classe.
 const PER_TIPO: Record<string, AdoptionType> = {
   base: new AdozioneBase(),
   premium: new AdozionePremium(),
+  vip: new AdozioneVip(),
 };
 
 export function adoptionTypePerTipo(type: string): AdoptionType {

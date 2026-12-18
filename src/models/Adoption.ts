@@ -4,7 +4,7 @@ import type { Adoption as PrismaAdoption } from '@prisma/client';
 export interface AdoptionInput {
   id?: number | null;
   sponsorName: string;
-  type: 'base' | 'premium';
+  type: 'base' | 'premium' | 'vip';
   animalId: number;
   createdAt?: Date | null;
 }
@@ -12,7 +12,7 @@ export interface AdoptionInput {
 export default class Adoption {
   id: number | null;
   sponsorName: string;
-  type: 'base' | 'premium';
+  type: 'base' | 'premium' | 'vip';
   animalId: number;
   createdAt: Date | null;
 
@@ -29,8 +29,8 @@ export default class Adoption {
     if (!this.sponsorName || typeof this.sponsorName !== 'string') {
       errors.push('sponsorName è obbligatorio e deve essere una stringa');
     }
-    if (!['base', 'premium'].includes(this.type)) {
-      errors.push('type deve essere "base" o "premium"');
+    if (!['base', 'premium', 'vip'].includes(this.type)) {
+      errors.push('type deve essere "base", "premium" o "vip"');
     }
     if (!this.animalId || typeof this.animalId !== 'number') {
       errors.push('animalId è obbligatorio e deve essere un numero');
@@ -53,7 +53,7 @@ export default class Adoption {
     return new Adoption({
       id: record.id,
       sponsorName: record.sponsorName,
-      type: record.type as 'base' | 'premium',
+      type: record.type as 'base' | 'premium' | 'vip',
       animalId: record.animalId,
       createdAt: record.createdAt,
     });

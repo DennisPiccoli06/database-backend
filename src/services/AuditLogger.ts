@@ -4,6 +4,6 @@
 export default class AuditLogger {
   log(azione: string, dettagli: Record<string, unknown>): void {
     const voce = { quando: new Date().toISOString(), azione, ...dettagli };
-    console.log('[AUDIT]', JSON.stringify(voce));
+    console.log('[ZOO]', JSON.stringify(voce));
   }
 }

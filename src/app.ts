@@ -36,7 +36,7 @@ import createAdoptionRouter from './routes/adoptionRoutes.js';
 
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 import AuditLogger from './services/AuditLogger.js';
-import { ConsoleNotifier } from './notifiers/Notifier.js';
+import { ConsoleNotifier, FakeNotifier, type Notifier } from './notifiers/Notifier.js';
 
 export default function createApp() {
   const app = express();
@@ -58,7 +58,7 @@ export default function createApp() {
   const adoptionRepository = new AdoptionRepository();
 
   const auditLogger = new AuditLogger();
-  const notifier = new ConsoleNotifier();
+  const notifier: Notifier = process.env.NOTIFIER === 'fake' ? new FakeNotifier() : new ConsoleNotifier();
   const animalService = new AnimalService(animalRepository, enclosureRepository, auditLogger, notifier);
   const enclosureService = new EnclosureService(enclosureRepository);
   const adoptionService = new AdoptionService(adoptionRepository, animalRepository, notifier);

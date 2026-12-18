@@ -1,0 +1,32 @@
+name: Deploy su Render (Docker Hub)
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Login a Docker Hub
+        run: echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USER }}" --password-stdin
+
+      - name: Build immagine (amd64)
+        run: |
+          docker build --platform linux/amd64 \
+            -t "${{ secrets.DOCKERHUB_USER }}/zoo-backend:latest" \
+            -t "${{ secrets.DOCKERHUB_USER }}/zoo-backend:${{ github.sha }}" .
+
+      - name: Push su Docker Hub
+        run: |
+          docker push "${{ secrets.DOCKERHUB_USER }}/zoo-backend:latest"
+          docker push "${{ secrets.DOCKERHUB_USER }}/zoo-backend:${{ github.sha }}"
+
+      - name: Trigger deploy su Render
+        run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}"
+
+      - name: Fine
+        run: echo "Deploy completato su Render"

@@ -20,5 +20,6 @@ export class FakeNotifier implements Notifier {
 
   invia(messaggio: string): void {
     this.inviati.push(messaggio);
+    console.log('[FAKE NOTIFIER]', JSON.stringify(this.inviati));
   }
 }
